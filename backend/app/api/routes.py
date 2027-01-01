@@ -28,7 +28,7 @@ async def liveness_check():
 
 
 @router.get("/health/ready", response_model=ReadinessResponse, tags=["Health"])
-async def readiness_check(db: Session = Depends(get_db)):
+def readiness_check(db: Session = Depends(get_db)):
     """
     Readiness probe — answers 'can this instance actually serve
     traffic right now?'. Checks the dependencies a request would
@@ -76,7 +76,7 @@ async def readiness_check(db: Session = Depends(get_db)):
     },
     tags=["URLs"]
 )
-async def shorten_url(
+def shorten_url(
     url_data: URLCreate,
     request: Request,
     db: Session = Depends(get_db)
@@ -99,7 +99,7 @@ async def shorten_url(
 #     },
 #     tags=["URLs"]
 # )
-async def redirect_url(
+def redirect_url(
     short_code: str,
     request: Request,
     db: Session = Depends(get_db)
@@ -132,7 +132,7 @@ async def redirect_url(
     },
     tags=["URLs"]
 )
-async def redirect_url(
+def redirect_url(
     short_code: str,
     request: Request,
     referer: str = "",
@@ -172,7 +172,7 @@ async def redirect_url(
     },
     tags=["Analytics"]
 )
-async def get_analytics(short_code: str, db: Session = Depends(get_db)):
+def get_analytics(short_code: str, db: Session = Depends(get_db)):
     """
     Get analytics for a short URL.
     

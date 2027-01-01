@@ -19,6 +19,15 @@ services:
       RESERVE_POOL_SIZE: 5
       RESERVE_POOL_TIMEOUT: 3
       ADMIN_USERS: ${RDS_USER}
+      # Bounded timeouts: a dead RDS/client connection errors instead of hanging
+      QUERY_TIMEOUT: 30           # cancel a query running on RDS longer than 30s
+      QUERY_WAIT_TIMEOUT: 10      # client waiting for a free RDS connection errors after 10s
+      SERVER_CONNECT_TIMEOUT: 5   # pgbouncer -> RDS connect
+      TCP_KEEPALIVE: 1
+      TCP_KEEPIDLE: 30
+      TCP_KEEPINTVL: 10
+      TCP_KEEPCNT: 3              # idle dead socket detected in ~60s
+      TCP_USER_TIMEOUT: 30000     # ms; unacked writes on a dead socket error after 30s
     expose:
       - "6432"
     networks:

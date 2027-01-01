@@ -14,6 +14,17 @@ engine = create_engine(
     pool_size=settings.database_pool_size,
     max_overflow=settings.database_max_overflow,
     pool_pre_ping=True,  # Verify connections before using
+    pool_timeout=10,  # waiting for a free pool slot errors after 10s instead of 30s
+    # libpq socket timeouts: a dead peer (PgBouncer/RDS gone, NLB/SG dropping
+    # packets) raises OperationalError instead of blocking a worker thread forever.
+    connect_args={
+        "connect_timeout": 5,         # seconds to establish TCP + auth
+        "keepalives": 1,
+        "keepalives_idle": 30,        # start probing after 30s idle
+        "keepalives_interval": 10,
+        "keepalives_count": 3,        # idle dead conn detected in ~60s
+        "tcp_user_timeout": 30000,    # ms; unacked writes (mid-query dead conn) error after 30s
+    },
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
